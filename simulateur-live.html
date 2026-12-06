@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simulateur Bitcoin (cours en direct) : frais, spread et fiscalité française</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#eef1f5;--panel:#fff;--ink:#14202e;--mut:#5d6b7c;--line:#d8dee7;--acc:#e8850c;--pos:#13795b;--neg:#c23b3b;--tax:#5b6fd6;--spr:#9aa7b8;--soft:#f5f7fa;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e151e;--panel:#16202c;--ink:#e8edf3;--mut:#93a1b3;--line:#263445;--acc:#f3a03b;--pos:#3ccf9b;--neg:#ff7b7b;--tax:#8b9cf0;--spr:#6c7b8e;--soft:#1b2736;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e151e;--panel:#16202c;--ink:#e8edf3;--mut:#93a1b3;--line:#263445;--acc:#f3a03b;--pos:#3ccf9b;--neg:#ff7b7b;--tax:#8b9cf0;--spr:#6c7b8e;--soft:#1b2736;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.1;margin:0 0 6px;letter-spacing:-.02em}
+.lead{color:var(--mut);margin:0 0 22px;max-width:60ch}
+.grid{display:grid;grid-template-columns:360px 1fr;gap:18px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+form.panel{position:sticky;top:12px}
+@media(max-width:900px){form.panel{position:static}}
+fieldset{border:0;padding:0;margin:0 0 18px}
+legend{font-weight:700;font-size:15px;padding:0;margin-bottom:8px}
+.f{display:block;margin-bottom:10px}
+.f>span{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:3px}
+.f b{color:var(--ink);font-weight:600}
+.in{display:flex;align-items:center;border:1px solid var(--line);border-radius:9px;background:var(--soft);padding:0 10px}
+.in:focus-within{outline:2px solid var(--acc);outline-offset:1px}
+.in input{flex:1;min-width:0;border:0;background:none;color:inherit;font:inherit;padding:8px 0;outline:none}
+.in em{font-style:normal;color:var(--mut);font-size:13px;margin-left:6px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+select{width:100%;padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--soft);color:inherit;font:inherit}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.seg label{border:1px solid var(--line);border-radius:9px;padding:8px 10px;cursor:pointer;font-size:13px;background:var(--soft)}
+.seg input{position:absolute;opacity:0}
+.seg label:has(input:checked){border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.seg label:has(input:focus-visible){outline:2px solid var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.chips button{border:1px solid var(--line);background:var(--soft);color:inherit;font:inherit;font-size:13px;border-radius:99px;padding:4px 11px;cursor:pointer}
+.chips button:hover,.chips button:focus-visible{border-color:var(--acc);outline:none}
+.chk{display:flex;gap:8px;font-size:13px;color:var(--mut);align-items:flex-start}
+details{font-size:14px}summary{cursor:pointer;font-weight:600;margin-bottom:8px}
+.hero{padding:22px}
+.hero .big{font-size:clamp(34px,6vw,56px);font-weight:700;letter-spacing:-.03em;line-height:1.05}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+.sub{color:var(--mut);margin-top:6px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px}
+.kpi{background:var(--soft);border-radius:10px;padding:10px 12px}
+.kpi small{display:block;color:var(--mut);font-size:12px}.kpi strong{font-size:17px}
+h2{font-size:16px;margin:0 0 4px}.hint{color:var(--mut);font-size:13px;margin:0 0 12px}
+.bar{display:flex;height:34px;border-radius:8px;overflow:hidden;background:var(--soft)}
+.bar div{min-width:0;transition:width .25s}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:13px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+svg.ch{width:100%;height:auto;display:block}
+svg text{fill:var(--mut);font-size:11px;font-family:inherit}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:6px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:right;font-weight:600;white-space:nowrap}
+tr.t td{border-bottom:0;font-weight:700}
+.stack{display:grid;gap:18px}
+.note{font-size:12.5px;color:var(--mut)}
+.tip{background:var(--soft);border-left:3px solid var(--tax);padding:8px 12px;border-radius:6px;font-size:13px;margin-top:10px}
+[hidden]{display:none!important}
+.live{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:10px;padding:10px 12px;margin:2px 0 8px}
+.live strong{display:block;font-size:17px}.live small{color:var(--mut);font-size:12px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--spr);flex:none}
+.dot.ok{background:var(--pos);box-shadow:0 0 0 4px color-mix(in srgb,var(--pos) 25%,transparent)}.dot.mid{background:var(--acc)}.dot.bad{background:var(--neg)}
+.btn{width:100%;border:1px solid var(--line);background:var(--soft);color:inherit;font:inherit;font-size:13px;border-radius:9px;padding:7px 10px;cursor:pointer;margin:2px 0 4px}
+.btn:hover,.btn:focus-visible{border-color:var(--acc);outline:none}
+@media print{:root{--bg:#fff!important;--panel:#fff!important;--ink:#111!important;--mut:#555!important;--line:#ccc!important;--soft:#f2f2f2!important;--pos:#0b6b4e!important;--neg:#b02a2a!important}
+body{background:#fff}.wrap{padding:0}form.panel,.noprint{display:none!important}.grid{display:block}.panel{break-inside:avoid;border-radius:0;margin-bottom:12px}.stack{display:block}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Simulateur d’investissement Bitcoin</h1>
+<p class="lead">Mesurez ce qu’il vous reste vraiment après le spread, les frais de plateforme et l’impôt français. Chaque réglage recalcule tout instantanément.</p>
+<div class="grid">
+<form class="panel" id="form" autocomplete="off" onsubmit="return false">
+<fieldset><legend>Investissement</legend>
+<div class="seg"><label><input type="radio" name="mode" value="lump" checked>Achat unique</label><label><input type="radio" name="mode" value="dca">Achats programmés</label></div>
+<div id="s1"></div>
+<div class="live"><span class="dot" id="dot"></span><div><strong id="lp">Connexion au marché…</strong><small id="ls">Coinbase BTC/EUR</small></div></div>
+<label class="chk"><input type="checkbox" id="follow" checked><span>Suivre le cours en direct pour le cours d’achat. Saisir un cours à la main désactive le suivi.</span></label></fieldset>
+<fieldset><legend>Coûts de transaction</legend><div id="s2"></div></fieldset>
+<fieldset><legend>Scénario de vente</legend>
+<div id="s3"></div>
+<div class="chips" id="chips"></div>
+<div id="s3b"></div></fieldset>
+<fieldset><legend>Fiscalité</legend>
+<div class="seg"><label><input type="radio" name="reg" value="pfu" checked>Flat tax (PFU)</label><label><input type="radio" name="reg" value="bar">Barème progressif</label></div>
+<label class="f"><span>Tranche marginale d’imposition</span><select id="tmi"><option>0</option><option selected>11</option><option>30</option><option>41</option><option>45</option></select></label>
+<div id="s4"></div>
+<label class="chk"><input type="checkbox" id="fr" checked><span>Exonération si les cessions de l’année sont de 305 € ou moins</span></label>
+</fieldset>
+<details><summary>Autres actifs numériques détenus</summary>
+<p class="note">Nécessaire pour la formule de l’article 150 VH bis : la plus-value tient compte de la valeur globale de votre portefeuille.</p>
+<div id="s5"></div></details>
+</form>
+<main class="stack" aria-live="polite" id="out"></main>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+// [id, libellé, unité, valeur, type, min, max, pas]
+const F={
+s1:[["invest","Montant investi (frais inclus)","€",10000,"n"],["dca","Versement mensuel (frais inclus)","€",300,"n"],["buy","Cours du BTC à l’achat (ou au 1er versement)","€",46700,"n"],["years","Durée de détention ou d’investissement","ans",3,"n"]],
+s2:[["sp","Spread total (écart achat/vente)","%",0.5,"r",0,3,.05],["fb","Frais d’achat","%",0.5,"n"],["fs","Frais de vente","%",0.5,"n"],["xb","Frais fixes à l’achat","€",0,"n"],["xs","Frais fixes à la vente","€",0,"n"]],
+s3:[["sell","Cours du BTC à la vente","€",180000,"n"],["vr","Variation du cours depuis l’achat","%",100,"r",-90,500,1]],
+s3b:[["share","Part de BTC vendue","%",100,"r",1,100,1]],
+s4:[["ps","Prélèvements sociaux","%",18.6,"n"]],
+s5:[["ov","Valeur à la vente","€",0,"n"],["oc","Prix d’acquisition total","€",0,"n"]]};
+for(const k in F)$(k).innerHTML=F[k].map(([id,l,u,v,t,mi,ma,st])=>t=="r"
+?`<label class="f"><span>${l}<b id="o_${id}"></b></span><input type="range" id="${id}" value="${v}" min="${mi}" max="${ma}" step="${st}"></label>`
+:`<label class="f"><span>${l}</span><div class="in"><input type="number" id="${id}" value="${v}" min="0" step="any" inputmode="decimal"><em>${u}</em></div></label>`).join("");
+$("chips").innerHTML=[-50,-20,0,50,100,300].map(p=>`<button type="button" data-v="${p}">${p>0?"+":""}${p} %</button>`).join("");
+
+const nf=(d)=>new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:d});
+const e0=nf(0),e2=nf(2);
+const eur=(x,d=0)=>(d?e2:e0).format(x);
+const sg=x=>(x>0?"+":"")+eur(x);
+const pc=(x,d=1)=>(x>0?"+":"")+x.toLocaleString("fr-FR",{maximumFractionDigits:d,minimumFractionDigits:d})+" %";
+const k=x=>Math.abs(x)>=1000?(x/1000).toLocaleString("fr-FR",{maximumFractionDigits:0})+" k€":Math.round(x)+" €";
+const v=id=>parseFloat($(id).value)||0;
+
+function read(){return{mode:document.querySelector("[name=mode]:checked").value,dca:v("dca"),invest:v("invest"),buy:v("buy"),years:v("years"),sp:v("sp"),fb:v("fb"),fs:v("fs"),xb:v("xb"),xs:v("xs"),sell:v("sell"),share:Math.min(Math.max(v("share"),1),100)/100,reg:document.querySelector("[name=reg]:checked").value,tmi:v("tmi"),ps:v("ps"),fr:$("fr").checked,ov:v("ov"),oc:v("oc")}}
+
+function calc(P,sell){
+ const dca=P.mode=="dca",n=dca?Math.max(1,Math.round(P.years*12)):1,amt=dca?P.dca:P.invest,invest=amt*n;
+ const ex=P.sp/200,g=sell/P.buy;
+ let btc=0,btc0=0,G0r=0,feeB=0;
+ for(let i=0;i<n;i++){const p=dca?P.buy*Math.pow(g,i/n):P.buy,fee=amt*P.fb/100+P.xb,a=p*(1+ex);feeB+=fee;if(a>0){btc+=Math.max(amt-fee,0)/a;btc0+=amt/a}G0r+=amt*(sell/p-1)}
+ const bid=sell*(1-ex),sold=btc*P.share,ask=btc>0?(invest-feeB)/btc:0;
+ const gross=sold*bid, feeS=sold>0?gross*P.fs/100+P.xs:0, cash=Math.max(gross-feeS,0);
+ const Is=invest*P.share;
+ const V=btc*bid+P.ov, A=invest+P.oc;
+ const pv=V>0?cash-A*(cash/V):0;
+ const exempt=P.fr&&cash<=305;
+ const base=pv>0&&!exempt?pv:0;
+ const pfu=base*(12.8+P.ps)/100, bar=base*(P.tmi+P.ps)/100;
+ const tax=P.reg=="pfu"?pfu:bar;
+ const G0=P.share*G0r,G1=btc0*P.share*bid-Is,G2=cash-Is;
+ return{n,invest,feeB,ask,bid,btc,sold,gross,feeS,cash,Is,pv,exempt,base,pfu,bar,tax,G0,spread:G0-G1,fees:G1-G2,pre:G2,net:G2-tax,left:btc-sold,V};
+}
+
+function breakeven(P){let lo=P.buy*.001,hi=P.buy*1000;for(let i=0;i<60;i++){const m=Math.sqrt(lo*hi);calc(P,m).pre>=0?hi=m:lo=m}return hi}
+function irr(P,R){const n=R.n,fin=R.cash-R.tax,c=P.dca*P.share;if(fin<=0||c<=0)return null;const f=r=>{let s=0;for(let i=0;i<n;i++)s+=c*Math.pow(1+r,n-i);return s-fin};let lo=-.5,hi=1;for(let i=0;i<60;i++){const m=(lo+hi)/2;f(m)>0?hi=m:lo=m}return Math.pow(1+lo,12)-1}
+
+function chart(P,R){
+ const lo=Math.min(P.buy*.25,P.sell*.8),hi=Math.max(P.buy*3,P.sell*1.2),N=80,W=640,H=240,L=58,Rr=12,T=14,B=28;
+ const pts=[];for(let i=0;i<=N;i++){const x=lo+(hi-lo)*i/N;pts.push([x,calc(P,x).net])}
+ const ys=pts.map(p=>p[1]),ymin=Math.min(...ys,0),ymax=Math.max(...ys,0),span=(ymax-ymin)||1;
+ const sx=x=>L+(x-lo)/(hi-lo)*(W-L-Rr),sy=y=>T+(ymax-y)/span*(H-T-B);
+ const d=pts.map((p,i)=>(i?"L":"M")+sx(p[0]).toFixed(1)+" "+sy(p[1]).toFixed(1)).join("");
+ const cx=sx(P.sell),cy=sy(R.net);
+ return`<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gain net selon le cours de vente">
+ <line x1="${L}" x2="${W-Rr}" y1="${sy(0)}" y2="${sy(0)}" stroke="var(--line)" stroke-width="1.5"/>
+ <path d="${d}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>
+ <line x1="${cx}" x2="${cx}" y1="${T}" y2="${H-B}" stroke="var(--mut)" stroke-dasharray="3 4"/>
+ <circle cx="${cx}" cy="${cy}" r="5" fill="var(--acc)" stroke="var(--panel)" stroke-width="2"/>
+ <text x="${L-6}" y="${T+8}" text-anchor="end">${k(ymax)}</text><text x="${L-6}" y="${H-B}" text-anchor="end">${k(ymin)}</text>
+ <text x="${L-6}" y="${sy(0)+4}" text-anchor="end">0</text>
+ <text x="${L}" y="${H-8}">${k(lo)}</text><text x="${W-Rr}" y="${H-8}" text-anchor="end">${k(hi)}</text>
+ <text x="${(L+W-Rr)/2}" y="${H-8}" text-anchor="middle">cours du BTC à la vente</text></svg>`;
+}
+
+function render(){
+ const P=read(),R=calc(P,P.sell),dc=P.mode=="dca";
+ $("invest").closest("label").hidden=dc;$("dca").closest("label").hidden=!dc;
+ $("o_sp").textContent=" "+P.sp.toFixed(2).replace(".",",")+" %";
+ $("o_vr").textContent=" "+pc(v("vr"),0);
+ $("o_share").textContent=" "+Math.round(P.share*100)+" %";
+ $("tmi").disabled=P.reg=="pfu";
+ const ok=(dc?P.dca:P.invest)>0&&P.buy>0&&P.sell>0;
+ if(ok)R.be=breakeven(P);
+ if(!ok){$("out").innerHTML='<div class="panel">Renseignez un montant, un cours d’achat et un cours de vente supérieurs à zéro.</div>';return}
+ const ret=R.Is>0?R.net/R.Is:0, ann=dc?irr(P,R):(P.years>0&&R.Is>0&&(1+ret)>0?Math.pow(1+ret,1/P.years)-1:null);
+ const cls=R.net>=0?"pos":"neg";
+ const parts=[["Gain net",Math.max(R.net,0),"var(--pos)"],["Impôt",R.tax,"var(--tax)"],["Frais",Math.max(R.fees,0),"var(--acc)"],["Spread",Math.max(R.spread,0),"var(--spr)"]];
+ const tot=parts.reduce((a,p)=>a+p[1],0)||1;
+ const bar=R.G0>0?`<div class="bar" role="img" aria-label="Répartition de la plus-value théorique">${parts.map(p=>`<div style="width:${p[1]/tot*100}%;background:${p[2]}"></div>`).join("")}</div>
+ <div class="leg">${parts.map(p=>`<span><i style="background:${p[2]}"></i>${p[0]} : <b>${eur(p[1])}</b> (${(p[1]/tot*100).toFixed(0)} %)</span>`).join("")}</div>`
+ :`<p class="hint">Sans plus-value théorique, il n’y a pas d’impôt à payer, mais le spread (${eur(R.spread)}) et les frais (${eur(R.fees)}) alourdissent encore la perte.</p>`;
+ const better=R.pfu<R.bar?["la flat tax",R.bar-R.pfu]:["le barème progressif",R.pfu-R.bar];
+ const cmp=R.base>0?`<div class="tip">Avec ces paramètres, ${better[1]<0.5?"les deux options reviennent au même":`<b>${better[0]}</b> vous ferait économiser <b>${eur(better[1])}</b>`}. Flat tax : ${eur(R.pfu)} · Barème (TMI ${P.tmi} %) : ${eur(R.bar)}.</div>`:"";
+ const L=dc?calc({...P,mode:"lump",invest:R.invest},P.sell):null;
+ const dtip=L?`<div class="tip">Même capital (${eur(R.invest)}) investi en une seule fois au cours initial : gain net de <b>${sg(L.net)}</b>, contre <b>${sg(R.net)}</b> en achats programmés.</div>`:"";
+ const taxNote=R.exempt?"Cessions ≤ 305 € : exonéré":R.pv<=0?"Pas de plus-value : aucun impôt":"";
+ $("out").innerHTML=`
+ <section class="panel hero"><div class="sub">Gain net après spread, frais et impôt</div>
+ <div class="big ${cls}">${sg(R.net)}</div>
+ <div class="sub">${pc(ret*100)} sur ${eur(R.Is)} engagés${ann!==null?" · soit "+pc(ann*100)+" par an sur "+P.years.toLocaleString("fr-FR")+" an(s)":""}</div>
+ <div class="kpis">
+ <div class="kpi"><small>Bitcoin acquis</small><strong>${R.btc.toLocaleString("fr-FR",{maximumFractionDigits:6})} BTC</strong></div>
+ <div class="kpi"><small>Cours de rentabilité</small><strong>${eur(R.be)}</strong><small>${pc((R.be/P.buy-1)*100,1)} vs achat</small></div>
+ <div class="kpi"><small>Encaissé après impôt</small><strong>${eur(R.cash-R.tax)}</strong></div>
+ <div class="kpi"><small>Pression totale</small><strong>${eur(R.spread+R.fees+R.tax)}</strong><small>spread + frais + impôt</small></div>
+ </div>${R.left>0?`<p class="note" style="margin-bottom:0">Il vous reste ${R.left.toLocaleString("fr-FR",{maximumFractionDigits:6})} BTC, valorisés ${eur(R.left*R.bid)} au cours de vente (non inclus ci-dessus).</p>`:""}</section>
+ <section class="panel"><h2>Où part votre plus-value ?</h2><p class="hint">Plus-value théorique sans aucun coût : ${sg(R.G0)}</p>${bar}${cmp}${dtip}</section>
+ <section class="panel"><h2>Gain net selon le cours de vente</h2><p class="hint">Tous coûts et impôts inclus. Le point marque votre scénario.${dc?" En achats programmés, le cours évolue de façon régulière entre le cours initial et le cours de vente.":""}</p>${chart(P,R)}</section>
+ <section class="panel cols">
+ <div><h2>Achat</h2><table>
+ ${dc?`<tr><td>Total investi (${R.n} versements)</td><td>${eur(R.invest)}</td></tr>`:""}<tr><td>Frais d’achat</td><td>${eur(R.feeB,2)}</td></tr>
+ <tr><td>Cours effectif (spread inclus)</td><td>${eur(R.ask)}</td></tr>
+ <tr><td>BTC reçus</td><td>${R.btc.toLocaleString("fr-FR",{maximumFractionDigits:8})}</td></tr></table></div>
+ <div><h2>Vente</h2><table>
+ <tr><td>Cours effectif (spread inclus)</td><td>${eur(R.bid)}</td></tr>
+ <tr><td>Produit brut</td><td>${eur(R.gross)}</td></tr>
+ <tr><td>Frais de vente</td><td>−${eur(R.feeS,2)}</td></tr>
+ <tr class="t"><td>Produit net</td><td>${eur(R.cash)}</td></tr></table></div>
+ <div><h2>Impôt</h2><table>
+ <tr><td>Plus-value (art. 150 VH bis)</td><td>${eur(R.pv)}</td></tr>
+ <tr><td>Impôt sur le revenu</td><td>${eur(R.base*(P.reg=="pfu"?12.8:P.tmi)/100)}</td></tr>
+ <tr><td>Prélèvements sociaux (${P.ps.toLocaleString("fr-FR")} %)</td><td>${eur(R.base*P.ps/100)}</td></tr>
+ <tr class="t"><td>Impôt total</td><td>${eur(R.tax)}</td></tr></table>
+ ${taxNote?`<p class="note">${taxNote}.</p>`:""}</div>
+ </section>
+ <section class="panel"><h2>Hypothèses de la simulation</h2><p class="hint">Établie le ${new Date().toLocaleDateString("fr-FR")}</p><table>
+ <tr><td>Stratégie</td><td>${dc?`${eur(P.dca)} par mois pendant ${R.n} mois`:`Achat unique de ${eur(P.invest)}`}</td></tr>
+ <tr><td>Cours initial → cours de vente</td><td>${eur(P.buy)} → ${eur(P.sell)}</td></tr>
+ <tr><td>Spread</td><td>${P.sp.toLocaleString("fr-FR")} %</td></tr>
+ <tr><td>Frais d’achat / de vente</td><td>${P.fb} % + ${eur(P.xb)} / ${P.fs} % + ${eur(P.xs)}</td></tr>
+ <tr><td>Régime fiscal</td><td>${P.reg=="pfu"?"Flat tax":`Barème, TMI ${P.tmi} %`}</td></tr></table>
+ <p class="note noprint" style="margin-bottom:0">Pour garder une trace, utilisez le menu Exporter → PDF de cette page : la mise en page d’impression masque les réglages.</p></section>
+ <p class="note">Simulation indicative, sans valeur de conseil fiscal ou financier. Hypothèses : flat tax de 31,4 % (12,8 % d’impôt + 18,6 % de prélèvements sociaux) en vigueur depuis 2026, plus-value calculée selon l’article 150 VH bis (frais de cession déduits, frais d’acquisition inclus dans le prix d’acquisition), seuil d’exonération de 305 € par an appliqué à cette seule vente, moins-values non reportables. Le spread est réparti à parts égales entre achat et vente. Vérifiez les taux en vigueur sur impots.gouv.fr.</p>`;
+}
+
+let busy=false;
+$("form").addEventListener("input",e=>{
+ if(busy)return;busy=true;
+ const id=e.target.id,b=v("buy");if(id=="buy")$("follow").checked=false;
+ if(id=="vr")$("sell").value=Math.round(b*(1+v("vr")/100)*100)/100;
+ else if((id=="sell"||id=="buy")&&b>0)$("vr").value=Math.max(-90,Math.min(500,Math.round((v("sell")/b-1)*100)));
+ busy=false;render();
+});
+$("chips").addEventListener("click",e=>{const p=e.target.dataset.v;if(p===undefined)return;$("vr").value=p;$("sell").value=Math.round(v("buy")*(1+p/100)*100)/100;render()});
+// ---- Cours en direct : WebSocket Coinbase, repli API Coinbase puis Kraken ----
+const LIVE={p:0,t:0,src:"",applied:0};
+function setLive(p,src){if(!(p>0))return;LIVE.p=p;LIVE.t=Date.now();LIVE.src=src;showLive();if($("follow").checked)applyLive()}
+function applyLive(force){
+ if(!LIVE.p||document.activeElement===$("buy"))return;
+ if(!force&&Date.now()-LIVE.applied<1500)return;
+ LIVE.applied=Date.now();
+ const b=Math.round(LIVE.p*100)/100;
+ $("buy").value=b;$("sell").value=Math.round(b*(1+v("vr")/100)*100)/100;render();
+}
+function showLive(){
+ if(!LIVE.p)return;
+ const age=Math.round((Date.now()-LIVE.t)/1000);
+ $("lp").textContent=eur(LIVE.p,2)+" par BTC";
+ $("ls").textContent=LIVE.src+" · mis à jour il y a "+age+" s";
+ $("dot").className="dot "+(age<10?"ok":age<60?"mid":"bad");
+}
+let ws,wsT;
+function startWS(){
+ try{ws=new WebSocket("wss://ws-feed.exchange.coinbase.com")}catch(_){return}
+ ws.onopen=()=>ws.send(JSON.stringify({type:"subscribe",product_ids:["BTC-EUR"],channels:["ticker"]}));
+ ws.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.type=="ticker"&&m.price)setLive(parseFloat(m.price),"Coinbase, temps réel")}catch(_){}};
+ ws.onclose=()=>{clearTimeout(wsT);wsT=setTimeout(startWS,5000)};
+ ws.onerror=()=>ws.close();
+}
+async function poll(){
+ try{const j=await(await fetch("https://api.coinbase.com/v2/prices/BTC-EUR/spot")).json();setLive(parseFloat(j.data.amount),"Coinbase, API");return}catch(_){}
+ try{const j=await(await fetch("https://api.kraken.com/0/public/Ticker?pair=XBTEUR")).json();setLive(parseFloat(Object.values(j.result)[0].c[0]),"Kraken, API")}
+ catch(_){if(!LIVE.p){$("lp").textContent="Cours indisponible";$("ls").textContent="Saisissez le cours d’achat à la main."}}
+}
+$("follow").onchange=()=>{if($("follow").checked)applyLive(true)};
+setInterval(showLive,1000);
+setInterval(()=>{if(Date.now()-LIVE.t>20000)poll()},15000);
+$("sell").value=v("buy")*2;
+render();
+startWS();poll();
+</script>
+</body>
+</html>
